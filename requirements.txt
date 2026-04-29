@@ -1,0 +1,21 @@
+# Các thư viện cần thiết cho PDF to Markdown Converter
+# ====================================================
+
+# Thư viện chính - Trích xuất text và bảng từ PDF
+pdfplumber>=0.9.0
+
+# Thư viện hỗ trợ (optional) - Cho việc xử lý hình ảnh và OCR
+Pillow>=10.0.0
+pytesseract>=0.3.10
+
+# Thư viện hỗ trợ chuyển đổi PDF thành hình ảnh
+pdf2image>=1.16.3
+
+# Cài đặt:
+# pip install -r requirements.txt
+
+# Cài đặt một thư viện cụ thể:
+# pip install pdfplumber==0.9.0
+
+# Cài đặt phiên bản mới nhất:
+# pip install --upgrade pdfplumber
