@@ -1,0 +1,26 @@
+# Requirements cho Datathon 2026 - Part 3 (Enhanced Forecasting Model)
+# Chạy: pip install -r requirements_enhanced.txt
+
+pandas>=1.5.0
+numpy>=1.24.0
+matplotlib>=3.6.0
+seaborn>=0.12.0
+scikit-learn>=1.2.0
+
+# Machine Learning models (chọn ít nhất 1)
+lightgbm>=4.0.0  # Khuyến nghị: nhanh và hiệu quả
+xgboost>=1.7.0   # Tùy chọn: mạnh nhưng nặng hơn
+catboost>=1.2.0  # Tùy chọn: tốt với categorical features (có thể không có wheel cho Windows)
+
+# Explainability
+shap>=0.41.0  # SHAP analysis (bắt buộc cho báo cáo)
+
+# Hyperparameter tuning (tùy chọn)
+optuna>=3.3.0
+
+# Jupyter (nếu muốn chuyển sang notebook)
+jupyter>=1.0.0
+ipykernel>=6.0.0
+
+# Utilities
+tqdm>=4.64.0
