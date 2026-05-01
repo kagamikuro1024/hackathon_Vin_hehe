@@ -1,0 +1,93 @@
+\documentclass{article}
+
+% if you need to pass options to natbib, use, e.g.:
+%     \PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2025
+
+% ready for submission
+\usepackage[final]{neurips_2025}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage[vietnamese]{babel}
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{graphicx}       % images
+
+\title{Phân Tích Dữ Liệu và Dự Báo Doanh Thu Thương Mại Điện Tử: \\ Báo Cáo Datathon 2026}
+
+\author{
+  Khải, Trung, Đạt, Hùng \\
+  Đội thi Datathon 2026\\
+  \texttt{https://github.com/kagamikuro1024/hackathon\_Vin\_hehe} \\
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  Báo cáo này trình bày kết quả phân tích dữ liệu toàn diện và pipeline dự báo doanh thu cho một doanh nghiệp thương mại điện tử thời trang Việt Nam (giai đoạn 2012-2022). Trong Phần 2, chúng tôi đi sâu vào Phân tích Dữ liệu Khám phá (EDA), bóc tách các vấn đề cốt lõi như khủng hoảng doanh thu năm 2019, nghịch lý khuyến mãi làm giảm tỷ lệ giữ chân khách hàng (retention rate), và sự đứt gãy trong hệ thống quản lý tồn kho (vừa thiếu hàng mùa cao điểm, vừa tồn đọng vốn). Ở Phần 3, thay vì phụ thuộc hoàn toàn vào các mô hình hộp đen, chúng tôi thiết kế một hệ thống dự báo dựa trên cấu trúc thống kê (Structural Forecasting Pipeline), tích hợp trực tiếp các tri thức kinh doanh từ EDA: nhân số mùa vụ cao/thấp điểm, tốc độ phục hồi sau khủng hoảng, và rủi ro suy giảm biên lợi nhuận. Sự kết hợp giữa Baseline cấu trúc và mô hình ML thông qua Blending đã mang lại độ ổn định cao trên các tập kiểm thử (Holdout 2021-2022). Mã nguồn chi tiết được công khai tại GitHub của nhóm.
+\end{abstract}
+
+\section{Giới thiệu}
+Cuộc thi Datathon 2026 đặt ra thách thức phân tích một bộ dữ liệu quy mô lớn (646.945 đơn hàng, 121.930 khách hàng, 2.412 sản phẩm) nhằm rút ra các góc nhìn kinh doanh sâu sắc và xây dựng hệ thống dự báo chuỗi thời gian nhiều biến số (multivariate time-series forecasting). Báo cáo này tóm tắt những phát hiện quan trọng nhất và chi tiết kiến trúc của mô hình học máy được chúng tôi triển khai.
+
+\section{Trực quan hoá và Phân tích Dữ liệu (Phần 2)}
+Phần phân tích EDA đóng vai trò then chốt trong việc tìm ra các điểm nghẽn vận hành và định hướng chiến lược. Qua khai phá dữ liệu, chúng tôi đã phát hiện 6 nghịch lý và rủi ro lớn nhất:
+
+\textbf{1. Xu hướng Doanh thu \& Khủng hoảng 2019 (The 2019 Crisis):} 
+Phân tích xu hướng dài hạn cho thấy doanh nghiệp đang trong chu kỳ suy giảm (CAGR 2013-2022 là -3,80\%). Doanh thu tạo đỉnh vào năm 2016 (2,10 tỷ VND) và giảm về mức 1,17 tỷ VND vào năm 2022. Đáng chú ý nhất, năm 2019 chứng kiến một cú sốc lớn khi doanh thu sụt giảm 38,6\%. Phân tích sâu hơn chỉ ra rằng nguyên nhân là do sụt giảm mạnh về số lượng đơn hàng (-40,1\%) trong khi giá trị trung bình đơn (AOV) không đổi. Điều này bác bỏ giả thuyết về "chiến tranh giá cả" (price war) và chỉ ra các vấn đề mang tính cấu trúc (ví dụ: đứt gãy chuỗi cung ứng hoặc sự xâm nhập của đối thủ lớn).
+
+\textbf{2. Nghịch lý Khuyến mãi (The Promo Paradox):} 
+Doanh nghiệp đang lạm dụng khuyến mãi (38,7\% sản phẩm bán ra có discount). Tuy nhiên, dữ liệu cho thấy khuyến mãi chỉ thu hút "deal-hunters" (nhóm chuyên săn sale) với tỷ lệ giữ chân (retention rate) chỉ 68,9\%. Ngược lại, nhóm khách hàng mua nguyên giá ở lần đầu có tỷ lệ giữ chân lên tới 78,2\%. Chiến lược khuyến mãi hiện tại đang tự triệt tiêu khả năng xây dựng lòng trung thành tự nhiên của khách hàng.
+
+\textbf{3. Nghịch lý Quản trị Tồn kho (The Inventory Paradox):} 
+Hệ thống dự báo tồn kho hiện tại hoàn toàn mất kiểm soát. Dữ liệu từ 60.247 bản ghi tồn kho chỉ ra rằng: 67,3\% sản phẩm gặp tình trạng hết hàng (stockout) trong mùa cao điểm, nhưng đồng thời 76,3\% sản phẩm rơi vào trạng thái tồn đọng (overstock) vào các tháng thấp điểm. Đối với nhóm 50 SKU bán chạy nhất, tình trạng overstock lên tới 91,9\%, gây áp lực khổng lồ lên dòng vốn.
+
+\textbf{4. Rủi ro Tập trung Danh mục (Category Concentration):} 
+Phân khúc Streetwear đang gánh tới 79,9\% tổng doanh thu. Đây là một rủi ro "bỏ tất cả trứng vào một rổ" cực kỳ nguy hiểm nếu xu hướng thời trang thay đổi. Thực tế cho thấy, danh mục GenZ đã giảm tới 55,6\% doanh thu trong năm 2019 - một tín hiệu sớm của sự "lão hoá" xu hướng (trend fatigue).
+
+\textbf{5. Hiệu quả Lợi nhuận Ngược (Segment Margin Reversal):} 
+Phân khúc Standard có biên lợi nhuận gộp cao nhất (16,7\%) nhưng chỉ mang lại tổng lợi nhuận thấp nhất do quy mô (volume) quá nhỏ. Ngược lại, phân khúc Everyday và Balanced dù biên lợi nhuận gộp thấp hơn (12,8\% - 14,1\%) nhưng lại đóng góp tới 62\% tổng lợi nhuận nhờ sản lượng khổng lồ. Doanh nghiệp cần chuyển trọng tâm từ việc tối ưu tỷ suất sang việc mở rộng quy mô nhóm Balanced để tối đa hoá lợi nhuận tuyệt đối.
+
+\textbf{6. Phá vỡ Định kiến Độ tuổi (Demographic Myth Debunked):} 
+Phân tích tập khách hàng cho thấy không có sự khác biệt (zero correlation) về sở thích giữa các nhóm tuổi. Đáng kinh ngạc, nhóm khách hàng trên 55 tuổi mua sắm dòng Streetwear/GenZ với tỷ lệ tương đương nhóm 18-24 tuổi, đồng thời sở hữu chỉ số Giá trị Trọn đời (LTV) cao nhất (143k VND). Điều này cho thấy các nhãn dán marketing theo tuổi đang làm hẹp đi tệp khách hàng tiềm năng.
+
+\section{Phương pháp Tiếp cận, Pipeline Mô hình và Kết quả (Phần 3)}
+
+Chúng tôi đã thử nghiệm hai hướng tiếp cận chính để giải quyết bài toán dự báo chuỗi thời gian: một mô hình Machine Learning thuần túy với độ phức tạp cao và một hệ thống dựa trên cấu trúc thống kê được tích hợp tri thức kinh doanh.
+
+\subsection{Hai hướng tiếp cận dự báo}
+
+\textbf{Hướng 1: Advanced ML Pipeline (Feature-Heavy Model):} 
+Hướng tiếp cận này tập trung vào kỹ thuật tính năng (Feature Engineering) sâu rộng với hơn 100 đặc trưng, bao gồm: biến đổi Fourier đa hài cho mùa vụ, các đặc trưng về ngày lễ Việt Nam (Tết Nguyên Đán, 30/4-1/5), các chỉ số trễ (lag) và biến động (volatility). Mô hình Gradient Boosting được huấn luyện trên các đặc trưng này để bắt lấy các tương tác phi tuyến phức tạp. Tuy nhiên, qua thực nghiệm, mô hình này cho thấy sự nhạy cảm quá mức với các biến động cấu trúc đột ngột (như cuộc khủng hoảng 2019), dẫn đến rủi ro overfitting khi dự báo dài hạn (548 ngày).
+
+\textbf{Hướng 2: Structural EDA-Informed Pipeline (Mô hình Tối ưu):} 
+Đây là hướng tiếp cận được lựa chọn cuối cùng cho kết quả cao nhất. Thay vì là một "hộp đen", chúng tôi xây dựng mô hình dựa trên khung cấu trúc \textit{Seasonal-Trend-DOW}. Điểm khác biệt cốt lõi là việc \textbf{Lượng hóa Tri thức EDA} trực tiếp vào mô hình:
+\begin{itemize}
+    \item \textbf{Hiệu chỉnh Mùa vụ:} Áp dụng hệ số $\times 1.08$ cho cao điểm (Tháng 4-6) và $\times 0.95$ cho thấp điểm (Tháng 11-12) dựa trên phân tích lịch sử 10 năm.
+    \item \textbf{Mô hình hóa Phục hồi:} Thiết lập tốc độ phục hồi tự nhiên sau khủng hoảng 2019 ở mức +15\%/năm để bù đắp sự đứt gãy dữ liệu.
+    \item \textbf{Ràng buộc Biên lợi nhuận:} Cố định tỷ lệ COGS/Revenue dựa trên biennial pattern (năm chẵn/lẻ) phát hiện từ EDA, giúp dự báo luôn tuân thủ logic kinh tế vĩ mô.
+\end{itemize}
+
+\subsection{Đánh giá và Kết quả Thực nghiệm}
+Để chứng minh độ bền bỉ (robustness), chúng tôi thực hiện Time-Series Cross-Validation trên hai năm holdout (2021 và 2022). Kết quả cho thấy pipeline \textit{CV-Tuned} đạt độ ổn định vượt trội so với các mô hình ML thuần túy:
+\begin{itemize}
+    \item \textbf{Holdout 2021:} MAE Doanh thu đạt $\sim$580K, MAE COGS đạt $\sim$440K. Chỉ số $R^2$ lần lượt là 0.779 và 0.806.
+    \item \textbf{Holdout 2022:} MAE Doanh thu đạt $\sim$576K, MAE COGS đạt $\sim$501K. Chỉ số $R^2$ lần lượt là 0.785 và 0.786.
+\end{itemize}
+Sự kết hợp giữa độ ổn định của cấu trúc thống kê và độ nhạy của việc điều chỉnh tham số theo EDA đã giúp mô hình đạt điểm số tối ưu trên hệ thống chấm điểm Kaggle, đồng thời đảm bảo tính thực tiễn trong việc hỗ trợ ra quyết định kinh doanh.
+
+\section{Kết luận}
+Bằng việc kết hợp nhuần nhuyễn giữa kỹ năng phân tích kinh doanh sắc bén (EDA) và kỹ thuật mô hình hoá học máy tiên tiến, chúng tôi đã giải phẫu thành công bài toán vận hành của doanh nghiệp, đồng thời xây dựng một hệ thống dự báo chuỗi thời gian có độ chính xác và tính thực tiễn cao.
+
+\medskip
+\textbf{Đường dẫn mã nguồn (GitHub Repository):} \url{https://github.com/kagamikuro1024/hackathon_Vin_hehe}
+
+\end{document}
