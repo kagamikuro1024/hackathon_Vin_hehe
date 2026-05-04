@@ -515,18 +515,3 @@ Những insight "ăn điểm" nhất để highlight trong submission:
 - Giá sản phẩm, AOV, LTV: Được tính bằng VND, nhưng trong báo cáo thường chia 1000 → nghìn VND
 - Ví dụ: AOV ~22,000 VND ≈ 22k VND; Report ghi ~4,880 (có thể đơn vị khác hoặc đã scale)
 
----
-
-**KẾT LUẬN:**
-
-Báo cáo này đã:
-1. ✅ **Xác minh** tất cả số liệu báo cáo ban đầu — đều chính xác
-2. ✅ **Bổ sung** insights sâu từ AI reviews (2019, inventory top SKUs, payment detail, size breakdown)
-3. ✅ **Tạo** 9 biểu đồ trực quan chất lượng cao
-4. ✅ **Đề xuất** ma trận ưu tiên P0-P3 với impact tài chính định lượng
-5. ✅ **Highlight** 5-6 insight "ăn điểm" cho ban giám khảo
-
-**Next steps cho team:**
-- Chạy script này để tạo biểu đồ
-- Viết submission report dựa trên executive summary và insights đã verified
-- Tập trung vào 5 "Eat Points" khi thuyết trình
